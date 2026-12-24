@@ -405,7 +405,8 @@ public function down(): void {
 ```
 
 ## Change Log
-* 2.2.0 - Add `up()` and `down()` lifecycle hooks on `Migration` for post-upsert work and pre-drop teardown. Uninstall cleanup now wraps drop + log removal in try/finally so a stale migration log can't outlive a failed drop. Add `migrate_on_version_change()` to run migrations when the version changes, for mu-plugins which are never activated.
+* 2.1.2 - Add `migrate_on_version_change()` to run migrations when the version changes, for mu-plugins which are never activated.
+* 2.2.0 - Add `up()` and `down()` lifecycle hooks on `Migration` for post-upsert work and pre-drop teardown. Uninstall cleanup now wraps drop + log removal in try/finally so a stale migration log can't outlive a failed drop.
 * 2.1.1 - Updated dev dependencies. Migration_Exception now surfaces the underlying DI failure reason (closes #32).
 * 2.1.0 - Update dependencies to support Perique V2.1
 * 2.0.0 - Support for Perique V2.*

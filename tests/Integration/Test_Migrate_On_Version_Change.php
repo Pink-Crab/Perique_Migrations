@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Integration tests for running migrations on a version change, with no activation.
  *
- * @since 2.2.0
+ * @since 2.1.2
  * @author Glynn Quelch <glynn.quelch@gmail.com>
  */
 
