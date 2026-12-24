@@ -34,6 +34,24 @@ final class Perique_Migrations implements Module {
 	private array $migrations         = array();
 	private string $migration_log_key = 'pinkcrab_migration_log';
 
+	private bool $migrate_on_version_change = false;
+	private ?string $migration_version      = null;
+
+	/** Seconds before a lock left by a failed run is ignored. */
+	private const LOCK_EXPIRY = 300;
+
+	/**
+	 * Run the migrations whenever the version changes, for code that is never activated (mu-plugins).
+	 *
+	 * @param string|null $version Defaults to the App_Config version.
+	 * @return self
+	 */
+	public function migrate_on_version_change( ?string $version = null ): self {
+		$this->migrate_on_version_change = true;
+		$this->migration_version         = $version;
+		return $this;
+	}
+
 	/**
 	 * Add a migration to the list of migrations to run.
 	 *
@@ -91,6 +109,76 @@ final class Perique_Migrations implements Module {
 		if ( \class_exists( Plugin_Life_Cycle::class ) ) {
 			add_filter( Plugin_Life_Cycle::EVENT_LIST, $this->generate_migration_events_callback( $migration_manager ) );
 		}
+
+		if ( $this->migrate_on_version_change ) {
+			$this->maybe_migrate( $migration_manager, $this->migration_version ?? $config->version() );
+		}
+	}
+
+	/**
+	 * Runs the Activation event if the stored version differs from the current one.
+	 *
+	 * @param Migration_Manager $migration_manager
+	 * @param string            $version
+	 * @return void
+	 */
+	protected function maybe_migrate( Migration_Manager $migration_manager, string $version ): void {
+		$version_key = $this->migration_log_key . '_version';
+
+		// Autoloaded, so no query on a normal page load.
+		if ( \wp_installing() || \get_option( $version_key ) === $version ) {
+			return;
+		}
+
+		$lock_key = $this->migration_log_key . '_lock';
+		if ( ! $this->acquire_lock( $lock_key ) ) {
+			return;
+		}
+
+		try {
+			// Another request may have finished since this one loaded its options.
+			if ( $this->stored_option( $version_key ) === $version ) {
+				return;
+			}
+
+			( new Activation( $migration_manager ) )->run();
+			\update_option( $version_key, $version, true );
+		} finally {
+			\delete_option( $lock_key );
+		}
+	}
+
+	/**
+	 * Takes the lock, so only one request runs the migrations.
+	 *
+	 * @param string $lock_key
+	 * @return bool
+	 */
+	private function acquire_lock( string $lock_key ): bool {
+		if ( \add_option( $lock_key, (string) time(), '', false ) ) {
+			return true;
+		}
+
+		// Held by another request, unless it is old enough to be left over from a failed run.
+		$locked_at = (int) $this->stored_option( $lock_key );
+		if ( time() - $locked_at < self::LOCK_EXPIRY ) {
+			return false;
+		}
+
+		\update_option( $lock_key, (string) time(), false );
+		return true;
+	}
+
+	/**
+	 * Reads an option straight from the database, skipping the options cache.
+	 *
+	 * @param string $key
+	 * @return string|null
+	 */
+	private function stored_option( string $key ): ?string {
+		/** @var \wpdb $wpdb */
+		global $wpdb;
+		return $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s LIMIT 1', $wpdb->options, $key ) );
 	}
 
 	/**

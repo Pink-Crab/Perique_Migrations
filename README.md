@@ -148,6 +148,40 @@ $app = (new App_Factory())
     ->boot();
 ```
 
+### Running migrations from a mu-plugin
+
+Must-use plugins are never activated, so WordPress never fires the activation hook and the migrations above would never run. Call `migrate_on_version_change()` and the module runs them itself whenever the version changes.
+
+```php
+// @file mu-plugins/acme/acme.php
+
+$app = (new App_Factory())
+    ->default_setup()
+    ->module(
+        Perique_Migrations::class,
+        function( Perique_Migrations $module ) {
+            $module->set_migration_log_key( 'acme_migrations' );
+            $module->add_migration( Acme_Migration::class );
+
+            // Uses the version set in App_Config.
+            $module->migrate_on_version_change();
+
+            // Or pass your own.
+            // $module->migrate_on_version_change( ACME_VERSION );
+        }
+    )
+    ->boot();
+```
+
+* When the version differs from the one last stored, the tables are created or updated, `up()` is called on every migration and any unseeded tables are seeded. This is the same work as activation.
+* The version is then stored in the option `{migration_log_key}_version`. It is autoloaded, so a normal page load costs a comparison and no extra query.
+* To run the migrations again, change the version. A schema change with no version change is not picked up.
+* Only one request runs the migrations. Others arriving at the same moment carry on without running them.
+* If a migration throws, the version is not stored and the migrations are tried again on the next request.
+* Nothing runs while WordPress itself is being installed.
+* There is no deactivation or uninstall for a mu-plugin, so `drop_on_deactivation()`, `drop_on_uninstall()` and `down()` are never triggered this way.
+* It also works in a normal plugin, for running migrations on update as well as on activation. The Plugin Life Cycle module is only needed if you want the activation, deactivation and uninstall events.
+
 ## Migration Model
 
 > All models must extend from the ( `abstract` ) `PinkCrab\Perique\Migration\Migration` class
@@ -371,7 +405,7 @@ public function down(): void {
 ```
 
 ## Change Log
-* 2.2.0 - Add `up()` and `down()` lifecycle hooks on `Migration` for post-upsert work and pre-drop teardown. Uninstall cleanup now wraps drop + log removal in try/finally so a stale migration log can't outlive a failed drop.
+* 2.2.0 - Add `up()` and `down()` lifecycle hooks on `Migration` for post-upsert work and pre-drop teardown. Uninstall cleanup now wraps drop + log removal in try/finally so a stale migration log can't outlive a failed drop. Add `migrate_on_version_change()` to run migrations when the version changes, for mu-plugins which are never activated.
 * 2.1.1 - Updated dev dependencies. Migration_Exception now surfaces the underlying DI failure reason (closes #32).
 * 2.1.0 - Update dependencies to support Perique V2.1
 * 2.0.0 - Support for Perique V2.*
