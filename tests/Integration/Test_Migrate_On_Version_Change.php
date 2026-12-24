@@ -138,6 +138,24 @@ class Test_Migrate_On_Version_Change extends WP_UnitTestCase {
 		$this->assertSame( $locked_at, \get_option( self::LOG_KEY . '_lock' ) );
 	}
 
+	/** @testdox [INT] If another request stored the new version after this one loaded its options, the migrations are not run again. */
+	public function test_skips_when_another_request_already_migrated(): void {
+		$this->boot_module( '1.0.0' );
+
+		// Written straight to the table, so this request's options cache still says 1.0.0.
+		$this->wpdb->update(
+			$this->wpdb->options,
+			array( 'option_value' => '1.1.0' ),
+			array( 'option_name' => self::LOG_KEY . '_version' )
+		);
+		$this->assertSame( '1.0.0', \get_option( self::LOG_KEY . '_version' ) );
+
+		$this->boot_module( '1.1.0' );
+
+		$this->assertSame( 1, Hooks_Recording_Migration::$up_calls );
+		$this->assertFalse( \get_option( self::LOG_KEY . '_lock' ), 'The lock should be released.' );
+	}
+
 	/** @testdox [INT] If a migration throws, the version is not stored and the lock is released, so the next request tries again. */
 	public function test_failed_run_stores_no_version_and_releases_lock(): void {
 		$container = $this->createMock( DI_Container::class );
