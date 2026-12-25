@@ -116,11 +116,12 @@ class Test_Hooks extends WP_UnitTestCase {
 		Hooks_Recording_Migration::reset();
 		Hooks_Recording_Kept_Migration::reset();
 
-		// Invoke the registered uninstall callback directly (what WP does on uninstall).
+		// Add the saved callback to the uninstall action and fire it, as uninstall_plugin() does.
 		$uninstall_hooks = \get_option( 'uninstall_plugins' );
 		$plugin_file     = ltrim( __FILE__, '/' );
 		if ( isset( $uninstall_hooks[ $plugin_file ] ) && is_callable( $uninstall_hooks[ $plugin_file ] ) ) {
-			\call_user_func( $uninstall_hooks[ $plugin_file ] );
+			\add_action( 'uninstall_' . $plugin_file, $uninstall_hooks[ $plugin_file ] );
+			\do_action( 'uninstall_' . $plugin_file );
 		} else {
 			$this->fail( 'No uninstall hook registered for ' . $plugin_file );
 		}
