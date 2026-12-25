@@ -8,13 +8,12 @@ A wrapper around various PinkCrab libraries which make it easier to run DB migra
 [![Latest Stable Version](https://poser.pugx.org/pinkcrab/perique-migration/v)](https://packagist.org/packages/pinkcrab/perique-migration) [![Total Downloads](https://poser.pugx.org/pinkcrab/perique-migration/downloads)](https://packagist.org/packages/pinkcrab/perique-migration) [![Latest Unstable Version](https://poser.pugx.org/pinkcrab/perique-migration/v/unstable)](https://packagist.org/packages/pinkcrab/perique-migration) [![License](https://poser.pugx.org/pinkcrab/perique-migration/license)](https://packagist.org/packages/pinkcrab/perique-migration) [![PHP Version Require](https://poser.pugx.org/pinkcrab/perique-migration/require/php)](https://packagist.org/packages/pinkcrab/perique-migration)
 ![GitHub contributors](https://img.shields.io/github/contributors/Pink-Crab/Perique_Migrations?label=Contributors)
 ![GitHub issues](https://img.shields.io/github/issues-raw/Pink-Crab/Perique_Migrations)
-[![WordPress 6.6 Test Suite [PHP8.0-8.4]](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_6_6.yaml/badge.svg)](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_6_6.yaml)
-[![WordPress 6.7 Test Suite [PHP8.0-8.4]](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_6_7.yaml/badge.svg)](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_6_7.yaml)
-[![WordPress 6.8 Test Suite [PHP8.0-8.4]](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_6_8.yaml/badge.svg)](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_6_8.yaml)
-[![WordPress 6.9 Test Suite [PHP8.0-8.4]](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_6_9.yaml/badge.svg)](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_6_9.yaml)
+[![WordPress 6.9 Test Suite [PHP8.2-8.4]](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_6_9.yaml/badge.svg)](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_6_9.yaml)
+[![WordPress 7.0 Test Suite [PHP8.2-8.4]](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_7_0.yaml/badge.svg)](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_7_0.yaml)
+[![WordPress 7.1 Test Suite [PHP8.2-8.4]](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_7_1.yaml/badge.svg)](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_7_1.yaml)
+[![WordPress 7.2 Test Suite [PHP8.2-8.4]](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_7_2.yaml/badge.svg)](https://github.com/Pink-Crab/Perique_Migrations/actions/workflows/WP_7_2.yaml)
 [![codecov](https://codecov.io/gh/Pink-Crab/Perique_Migrations/graph/badge.svg?token=qX54fl03dY)](https://codecov.io/gh/Pink-Crab/Perique_Migrations)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/Pink-Crab/Perique_Migrations/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/Pink-Crab/Perique_Migrations/?branch=master)
-[![Maintainability](https://api.codeclimate.com/v1/badges/5e99ca90e359a64809ec/maintainability)](https://codeclimate.com/github/Pink-Crab/Perique_Migrations/maintainability)
 
 
 ****
@@ -38,7 +37,7 @@ As mentioned this library acts more of a bridge for the following packages.
 # Setup
 
 ```bash
-$ composer require pinkcrab/perique-migrations
+$ composer require pinkcrab/perique-migration
 ```
 
 ### Creation of Migrations
@@ -405,8 +404,8 @@ public function down(): void {
 ```
 
 ## Change Log
-* 2.1.2 - Add `migrate_on_version_change()` to run migrations when the version changes, for mu-plugins which are never activated.
-* 2.2.0 - Add `up()` and `down()` lifecycle hooks on `Migration` for post-upsert work and pre-drop teardown. Uninstall cleanup now wraps drop + log removal in try/finally so a stale migration log can't outlive a failed drop.
+* 2.1.3 - Minimum PHP version is now 8.2. Tested against WP 6.9, 7.0, 7.1 & 7.2.
+* 2.1.2 - Add `migrate_on_version_change()` to run migrations when the version changes, for mu-plugins which are never activated. Add `up()` and `down()` lifecycle hooks on `Migration` for post-upsert work and pre-drop teardown. Uninstall cleanup now wraps drop + log removal in try/finally so a stale migration log can't outlive a failed drop.
 * 2.1.1 - Updated dev dependencies. Migration_Exception now surfaces the underlying DI failure reason (closes #32).
 * 2.1.0 - Update dependencies to support Perique V2.1
 * 2.0.0 - Support for Perique V2.*
