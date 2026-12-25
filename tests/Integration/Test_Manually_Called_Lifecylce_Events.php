@@ -15,7 +15,6 @@ use WP_UnitTestCase;
 use PinkCrab\Perique\Migration\Migrations;
 use PinkCrab\Perique\Application\App_Factory;
 use PinkCrab\Plugin_Lifecycle\Plugin_Life_Cycle;
-use PinkCrab\Plugin_Lifecycle\State_Change_Queue;
 use PinkCrab\Plugin_Lifecycle\Plugin_State_Controller;
 use PinkCrab\Perique\Migration\Module\Perique_Migrations;
 use PinkCrab\Perique\Migration\Tests\Helpers\App_Helper_Trait;
@@ -210,11 +209,11 @@ class Test_Manually_Called_Lifecylce_Events extends WP_UnitTestCase {
 		// Check the plugins uninstall class has been added to the option for uninstalling.
 		$plugins_with_uninstall = \get_option( 'uninstall_plugins' );
 		$this->assertArrayHasKey( ltrim( __FILE__, '/' ), $plugins_with_uninstall );
-		$this->assertInstanceOf( State_Change_Queue::class, $plugins_with_uninstall[ ltrim( __FILE__, '/' ) ] );
+		$this->assertIsCallable( $plugins_with_uninstall[ ltrim( __FILE__, '/' ) ] );
 
-		// Mock calling the uninstall process.
-		$event = $plugins_with_uninstall[ ltrim( __FILE__, '/' ) ];
-		$event->__invoke();
+		// Add the saved callback to the uninstall action and fire it, as uninstall_plugin() does.
+		\add_action( 'uninstall_' . ltrim( __FILE__, '/' ), $plugins_with_uninstall[ ltrim( __FILE__, '/' ) ] );
+		\do_action( 'uninstall_' . ltrim( __FILE__, '/' ) );
 
 		// Check correct tables dropped.
 		$a_post_deactivation = self::$wpdb->get_results( "SHOW COLUMNS FROM {$migration_a->get_table_name()};" );
